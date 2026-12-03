@@ -1,7 +1,6 @@
 # 长期记忆的存储与读取
 # 不同会话可以共享同一个用户的长期记忆。
 ### 1. 导入依赖
-
 import redis
 
 from core.config import redis_url

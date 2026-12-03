@@ -16,6 +16,7 @@ tools = [search_user_memory, save_user_memory_tool]     #两个长期记忆工�
 @contextmanager
 def get_agent():        # 该函数会调用tools以及提取长期记忆的字段
     with get_checkpointer() as checkpointer:
+        #⭐引用short_term文件中的get_checkpointer函数（获取检查点）
         agent = create_agent(
             model=llm,
             tools=tools,

@@ -29,7 +29,7 @@ def search_user_memory(config: RunnableConfig) -> dict:
     根据当前用户 ID 查询用户保存的长期记忆。
     user_id 从 Agent 的运行时配置中获取。
     """
-    user_id = config["configurable"]["user_id"]     #★从config配置文件中获取用户id
+    user_id = config["configurable"]["user_id"]     #★从config配置文件字典中获取用户id
     print("查询工具获取到的 user_id：", user_id)
 
     memory = get_user_memory(user_id)
