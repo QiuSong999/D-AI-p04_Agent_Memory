@@ -9,7 +9,7 @@ class UserMemory(BaseModel):
     """保存用户的长期记忆。"""
 
     model_config = ConfigDict(extra="forbid")
-    # ⭐⭐ 拒绝未定义的字段
+    # ⭐⭐⭐ 拒绝未定义的字段
 
     name: str | None = Field(
                                 default=None,

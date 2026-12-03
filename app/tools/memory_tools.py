@@ -20,6 +20,8 @@ from langchain_core.runnables import RunnableConfig
 from memory.long_term import get_user_memory, save_user_memory  #限定配置文件config的类型
 from schemas.memory_schema import UserMemory    # 长期记忆的保存模板
 
+from pydantic import ValidationError
+
 
 ### 2. 定义查询用户长期记忆的工具
 @tool
@@ -69,27 +71,43 @@ def save_user_memory_tool(memory: dict, config: RunnableConfig) -> str:
     memory：需要保存的用户资料。
     """
 
-    ### 4. 使用 UserMemory 校验数据
-    validated_memory = UserMemory.model_validate(memory)    # 执行长期记忆数据校验
+    ### 4. ⭐⭐使用 UserMemory 校验数据
+    try:
+        validated_memory = UserMemory.model_validate(memory)
+        # 将 Agent 提供的字典按照 UserMemory 定义的数据结构进行校验。
 
-    """
-    ⭐⭐⭐模板类.model_validate(被校验的字典)
-    .model_validate() 是干啥的？
-        Pydantic（V2版）提供的数据校验与清洗方法。把传进来的“野生字典”，按你定义的 Class 模板
-        进行校验，最后生成一个标准的 Pydantic 对象。
-
-        核心作用（为什么必须用？）
-        - 校验字段：Class 里没定义的字段会根据模型配置处理。
-        - 安检：类型不符合要求时，会产生校验错误。
-        - 补全：没传的字段，自动按 Class 里的默认值（如 None）补全。
-    """
+        """
+        ⭐⭐⭐模板类.model_validate(被校验的)
+        .model_validate() 是干啥的？
+            Pydantic（V2版）提供的数据校验与清洗方法。
+            把传进来的字典，按照定义的 Class 模板进行校验，
+            最后生成一个标准的 Pydantic 对象。
+    
+        核心作用：
+            1、校验字段：Class 里没有定义的字段会被拒绝。
+            2、类型校验：数据类型不符合要求时，会产生校验错误。
+            3、默认值：没有传入的字段使用 Class 中定义的默认值。
+    
+        ⭐⭐⭐model_dump(exclude_none=True)
+            将校验后的 Pydantic 对象转换成字典。
+            exclude_none=True 表示排除值为 None 的字段。
+        """
+    except ValidationError as e:
+        # 新增：如果字段不合法或数据类型不符合要求，返回校验错误。
+        return f"长期记忆保存失败，数据校验不通过：{e}"
+        # exclude_none=True：不保存值为 None 的字段。
 
     ### 5. 将校验后的数据转换成字典
     memory_data = validated_memory.model_dump(exclude_none=True)
 
+    # 避免没有任何有效记忆内容时执行 Redis 写入。
+    if not memory_data:
+        return "长期记忆保存失败：没有需要保存的有效资料。"
+
     ### 6. 保存到 Redis
     user_id = config["configurable"]["user_id"]
-    save_user_memory(user_id, memory_data)      ##⭐long_term文件中保存用户长期记忆的函数
+    save_user_memory(user_id, memory_data)
+    # ⭐调用 long_term.py 中的保存用户长期记忆函数。
 
     return "用户长期记忆保存成功。"
 
