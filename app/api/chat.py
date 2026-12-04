@@ -17,8 +17,8 @@ router = APIRouter(
 def hello():
     return "welcome, 请访问[http://127.0.0.1:8000/docs]"
 
-@router.post("/chat",summary="发送聊天消息")
-def chat(request: ChatRequest):     # ChatRequest上传格式要求
+@router.post("/chat",summary="发起聊天")
+def chat(request: ChatRequest):     # ChatRequest上传格式：user_id、thread_id、message
     #⭐request是先经过 FastAPI 和 Pydantic 的解析、校验，然后转换成 ChatRequest 对象，才传入 chat() 函数
 
     ### 4. 组合用户 ID 和会话 ID
@@ -26,7 +26,7 @@ def chat(request: ChatRequest):     # ChatRequest上传格式要求
     # checkpoint_thread_id：决定读取哪一份短期记忆。
     # user_id：决定读取哪一份长期记忆。
 
-    # ⭐⭐短期记忆通过配置检查点来实现，长期记忆通过定义工具传给Agent来实现
+    # ⭐⭐短期记忆持久化通过配置检查点来实现，长期记忆通过定义工具传给Agent来实现
 
     ### 5. 获取 Agent
     with get_agent() as agent:
@@ -72,7 +72,7 @@ def chat(request: ChatRequest):     # ChatRequest上传格式要求
                 user_id作用：告诉长期记忆工具当前是哪一个用户。
         两个参数的区别
         对比项	        第一个参数	     第二个参数
-        参数名称	        input	        config
+        参数名称	        input	         config
         主要作用	        提供用户输入	     提供运行配置
         典型内容	        messages	     thread_id、user_id
         使用者	        Agent	        Checkpointer、Tool 等

@@ -26,15 +26,16 @@ from pydantic import ValidationError
 ### 2. 定义查询用户长期记忆的工具
 @tool
 def search_user_memory(config: RunnableConfig) -> dict:
+    #agent.invoke(..., config=...)把配置传进去，工具执行时由框架自动注入
     #RunnableConfig 是 LangChain 专门定义的运行时配置类型，能够表达框架支持的配置项，并提供类型提示。
     """
     根据当前用户 ID 查询用户保存的长期记忆。
     user_id 从 Agent 的运行时配置中获取。
     """
-    user_id = config["configurable"]["user_id"]     #★从config配置文件字典中获取用户id
+    user_id = config["configurable"]["user_id"]     #⭐从config配置文件字典中获取用户id
     print("查询工具获取到的 user_id：", user_id)
 
-    memory = get_user_memory(user_id)
+    memory = get_user_memory(user_id)   #调用long_term.py中查询长期记忆的函数
     print("查询工具从 Redis 读取到的记忆：", memory)
     return memory                 #⭐long_term文件中读取用户长期记忆的函数
     """
@@ -106,6 +107,7 @@ def save_user_memory_tool(memory: dict, config: RunnableConfig) -> str:
 
     ### 6. 保存到 Redis
     user_id = config["configurable"]["user_id"]
+
     save_user_memory(user_id, memory_data)
     # ⭐调用 long_term.py 中的保存用户长期记忆函数。
 
